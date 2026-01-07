@@ -187,3 +187,4 @@ By following these steps, you have successfully integrated the selected theme in
 
 **NB: This project is still under development please report any bugs to the issue section of this repo**
 # stock
+# Gestion_de_stock

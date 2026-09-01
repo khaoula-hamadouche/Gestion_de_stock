@@ -1,15 +1,31 @@
-import { router } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { Button } from "primereact/button";
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Tag } from 'primereact/tag';
+import { Dialog } from 'primereact/dialog';
+import { InputText } from 'primereact/inputtext';
+import { InputTextarea } from 'primereact/inputtextarea';
 import Layout from "@/Layouts/layout/layout.jsx";
 import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { Toast } from 'primereact/toast';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 export default function HistoriqueFrais({ frais }) {
     const toast = useRef(null);
+    const [visibleFraisTransport, setVisibleFraisTransport] = useState(false);
+    const [visibleAutresFrais, setVisibleAutresFrais] = useState(false);
+
+    // Initialisation des formulaires avec useForm
+    const fraisTransportForm = useForm({
+        montant: '',
+        description: ''
+    });
+
+    const autresFraisForm = useForm({
+        montant: '',
+        description: ''
+    });
 
     const handleDelete = (fraisItem) => {
         confirmDialog({
@@ -30,6 +46,38 @@ export default function HistoriqueFrais({ frais }) {
                     }
                 });
             }
+        });
+    };
+
+    const handleFraisTransport = (e) => {
+        e.preventDefault();
+        fraisTransportForm.post(route('frais.transport.store'), {
+            onSuccess: () => {
+                fraisTransportForm.reset();
+                setVisibleFraisTransport(false);
+                toast.current?.show({
+                    severity:'success', 
+                    summary: 'Frais ajouté', 
+                    detail:'Frais de transport enregistré', 
+                    life: 3000
+                });
+            },
+        });
+    };
+
+    const handleAutresFrais = (e) => {
+        e.preventDefault();
+        autresFraisForm.post(route('frais.autres.store'), {
+            onSuccess: () => {
+                autresFraisForm.reset();
+                setVisibleAutresFrais(false);
+                toast.current?.show({
+                    severity:'success', 
+                    summary: 'Frais ajouté', 
+                    detail:'Autres frais enregistrés', 
+                    life: 3000
+                });
+            },
         });
     };
 
@@ -61,9 +109,11 @@ export default function HistoriqueFrais({ frais }) {
         });
     };
 
-    const userBodyTemplate = (rowData) => {
-        return rowData.user?.name || 'N/A';
-    };
+const userBodyTemplate = (rowData) => {
+    return rowData.user
+        ? `${rowData.user.first_name} ${rowData.user.last_name}`
+        : 'N/A';
+};
 
     const actionsBodyTemplate = (rowData) => {
         return (
@@ -98,12 +148,7 @@ export default function HistoriqueFrais({ frais }) {
                                     Total des frais : <span className="font-bold text-red-600 text-xl">{totalFrais.toFixed(2)} DA</span>
                                 </p>
                             </div>
-                            <Button 
-                                label="Retour" 
-                                icon="pi pi-arrow-left" 
-                                onClick={() => router.visit(route('produits.index'))}
-                                className="p-button-outlined"
-                            />
+                           
                         </div>
                     </div>
                 </div>
@@ -158,6 +203,21 @@ export default function HistoriqueFrais({ frais }) {
                 {/* Table des frais */}
                 <div className="col-12">
                     <div className="card">
+                        <div className="flex gap-2 mb-4">
+                            <Button 
+                                label="Frais Transport" 
+                                icon="pi pi-truck" 
+                                onClick={() => setVisibleFraisTransport(true)}
+                                className="p-button-outlined p-button-info"
+                            />
+                            <Button 
+                                label="Autres Frais" 
+                                icon="pi pi-wallet" 
+                                onClick={() => setVisibleAutresFrais(true)}
+                                className="p-button-outlined p-button-warning"
+                            />
+                        </div>
+                        
                         <h5 className="mb-4">Liste des Frais</h5>
                         
                         <DataTable 
@@ -214,6 +274,114 @@ export default function HistoriqueFrais({ frais }) {
                     </div>
                 </div>
             </div>
+
+            {/* Dialog Autres Frais */}
+            <Dialog 
+                header="Ajouter Autres Frais"
+                visible={visibleAutresFrais} 
+                style={{ width: '30vw' }} 
+                onHide={() => setVisibleAutresFrais(false)}
+                breakpoints={{ '960px': '50vw', '641px': '90vw' }}
+            >
+                <form onSubmit={handleAutresFrais} className="p-fluid">
+                    <div className="field">
+                        <label htmlFor="montant_autres" className="font-medium">Montant (DA) *</label>
+                        <InputText 
+                            id="montant_autres"
+                            type="number"
+                            step="0.01"
+                            value={autresFraisForm.data.montant} 
+                            onChange={e => autresFraisForm.setData('montant', e.target.value)}
+                            className={autresFraisForm.errors.montant ? 'p-invalid' : ''}
+                        />
+                        {autresFraisForm.errors.montant && <small className="p-error">{autresFraisForm.errors.montant}</small>}
+                    </div>
+            
+                    <div className="field">
+                        <label htmlFor="description_autres" className="font-medium">Description *</label>
+                        <InputTextarea 
+                            id="description_autres"
+                            value={autresFraisForm.data.description} 
+                            onChange={e => autresFraisForm.setData('description', e.target.value)}
+                            rows={3}
+                            placeholder="Ex: Maintenance, Réparation, Publicité..."
+                            className={autresFraisForm.errors.description ? 'p-invalid' : ''}
+                        />
+                        {autresFraisForm.errors.description && <small className="p-error">{autresFraisForm.errors.description}</small>}
+                    </div>
+            
+                    <div className="flex justify-content-end gap-2 mt-4">
+                        <Button 
+                            label="Annuler" 
+                            icon="pi pi-times" 
+                            onClick={() => setVisibleAutresFrais(false)} 
+                            className="p-button-text"
+                            type="button"
+                        />
+                        <Button 
+                            label="Enregistrer" 
+                            icon="pi pi-check" 
+                            type="submit"
+                            className="p-button-warning"
+                            loading={autresFraisForm.processing}
+                        />
+                    </div>
+                </form>
+            </Dialog>
+
+            {/* Dialog Frais Transport */}
+            <Dialog 
+                header="Ajouter Frais de Transport"
+                visible={visibleFraisTransport} 
+                style={{ width: '30vw' }} 
+                onHide={() => setVisibleFraisTransport(false)}
+                breakpoints={{ '960px': '50vw', '641px': '90vw' }}
+            >
+                <form onSubmit={handleFraisTransport} className="p-fluid">
+                    <div className="field">
+                        <label htmlFor="montant_transport" className="font-medium">Montant (DA) *</label>
+                        <InputText 
+                            id="montant_transport"
+                            type="number"
+                            step="0.01"
+                            value={fraisTransportForm.data.montant} 
+                            onChange={e => fraisTransportForm.setData('montant', e.target.value)}
+                            className={fraisTransportForm.errors.montant ? 'p-invalid' : ''}
+                        />
+                        {fraisTransportForm.errors.montant && <small className="p-error">{fraisTransportForm.errors.montant}</small>}
+                    </div>
+            
+                    <div className="field">
+                        <label htmlFor="description_transport" className="font-medium">Description *</label>
+                        <InputTextarea 
+                            id="description_transport"
+                            value={fraisTransportForm.data.description} 
+                            onChange={e => fraisTransportForm.setData('description', e.target.value)}
+                            rows={3}
+                            placeholder="Ex: Livraison commande, Expédition..."
+                            className={fraisTransportForm.errors.description ? 'p-invalid' : ''}
+                        />
+                        {fraisTransportForm.errors.description && <small className="p-error">{fraisTransportForm.errors.description}</small>}
+                    </div>
+            
+                    <div className="flex justify-content-end gap-2 mt-4">
+                        <Button 
+                            label="Annuler" 
+                            icon="pi pi-times" 
+                            onClick={() => setVisibleFraisTransport(false)} 
+                            className="p-button-text"
+                            type="button"
+                        />
+                        <Button 
+                            label="Enregistrer" 
+                            icon="pi pi-check" 
+                            type="submit"
+                            className="p-button-info"
+                            loading={fraisTransportForm.processing}
+                        />
+                    </div>
+                </form>
+            </Dialog>
         </Layout>
     );
 }

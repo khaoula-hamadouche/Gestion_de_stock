@@ -59,10 +59,8 @@ export default function Historique({ produit, mouvements }) {
     const detailsBodyTemplate = (rowData) => {
         return (
             <div className="flex flex-column gap-1">
-                {rowData.client && <div><strong>Client:</strong> {rowData.client}</div>}
-                {rowData.reference && <div><strong>Réf:</strong> {rowData.reference}</div>}
                 {rowData.motif && <div><strong>Motif:</strong> {rowData.motif}</div>}
-                {rowData.user && <div className="text-sm text-500">Par: {rowData.user.name}</div>}
+                {rowData.user && <div className="text-sm text-500">Par: {rowData.user.first_name} {rowData.user.last_name}</div>}
             </div>
         );
     };

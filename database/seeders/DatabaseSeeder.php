@@ -2,18 +2,21 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
+use App\Models\Account;
+use App\Models\Contact;
+use App\Models\Organization;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    public function run(): void
+ public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Admin Test', // Facultatif
-            'email' => 'test@example.com',
-            'password' => Hash::make('12345678'), // ✅ hachage obligatoire
-        ]);
+       $this->call([
+        PermissionSeeder::class,
+        RoleSeeder::class,
+        UserSeeder::class,
+        
+    ]);
     }
 }

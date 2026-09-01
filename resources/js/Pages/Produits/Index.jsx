@@ -27,8 +27,7 @@ export default function ProduitsIndex({ produits, statistiques, moisSelectionne 
     const [visibleEdit, setVisibleEdit] = useState(false);
     const [visibleHistorique, setVisibleHistorique] = useState(false);
     const [produitSelectionne, setProduitSelectionne] = useState(null);
-    const [visibleFraisTransport, setVisibleFraisTransport] = useState(false);
-    const [visibleAutresFrais, setVisibleAutresFrais] = useState(false);
+
     const [first, setFirst] = useState(0);
     const [rows, setRows] = useState(10);
     const toast = useRef(null);
@@ -55,27 +54,6 @@ const generateTicket = (produit) => {
       tooltip="Générer le ticket PDF"
     />
   );
-const handleFraisTransport = (e) => {
-    e.preventDefault();
-    fraisTransportForm.post(route('frais.transport.store'), {
-        onSuccess: () => {
-            fraisTransportForm.reset();
-            setVisibleFraisTransport(false);
-            toast.current?.show({severity:'success', summary: 'Frais ajouté', detail:'Frais de transport enregistré', life: 3000});
-        },
-    });
-};
-
-const handleAutresFrais = (e) => {
-    e.preventDefault();
-    autresFraisForm.post(route('frais.autres.store'), {
-        onSuccess: () => {
-            autresFraisForm.reset();
-            setVisibleAutresFrais(false);
-            toast.current?.show({severity:'success', summary: 'Frais ajouté', detail:'Autres frais enregistrés', life: 3000});
-        },
-    });
-};
 
     // Form pour ajouter un produit
     const { data, setData, post, reset, errors } = useForm({
@@ -472,24 +450,8 @@ const autresFraisForm = useForm({
                         <div className="flex justify-content-between align-items-center mb-4">
                             <h5 className="m-0">Gestion des Produits et Stock</h5>
                             <div className="flex gap-2">
-    <Button 
-        label="Frais Transport" 
-        icon="pi pi-truck" 
-        onClick={() => setVisibleFraisTransport(true)}
-        className="p-button-outlined p-button-info"
-    />
-    <Button 
-        label="Autres Frais" 
-        icon="pi pi-wallet" 
-        onClick={() => setVisibleAutresFrais(true)}
-        className="p-button-outlined p-button-warning"
-    />
-    <Button 
-        label="Historique Frais" 
-        icon="pi pi-list" 
-        onClick={() => router.visit(route('frais.historique'))}
-        className="p-button-outlined"
-    />
+
+ 
     <Button 
         label="Historique complet" 
         icon="pi pi-history" 
@@ -702,110 +664,9 @@ const autresFraisForm = useForm({
                 </form>
             </Dialog>
 {/* Dialog Frais Transport */}
-<Dialog 
-    header="Ajouter Frais de Transport"
-    visible={visibleFraisTransport} 
-    style={{ width: '30vw' }} 
-    onHide={() => setVisibleFraisTransport(false)}
-    breakpoints={{ '960px': '50vw', '641px': '90vw' }}
->
-    <form onSubmit={handleFraisTransport} className="p-fluid">
-        <div className="field">
-            <label htmlFor="montant_transport" className="font-medium">Montant (DA) *</label>
-            <InputText 
-                id="montant_transport"
-                type="number"
-                step="0.01"
-                value={fraisTransportForm.data.montant} 
-                onChange={e => fraisTransportForm.setData('montant', e.target.value)}
-                className={fraisTransportForm.errors.montant ? 'p-invalid' : ''}
-            />
-            {fraisTransportForm.errors.montant && <small className="p-error">{fraisTransportForm.errors.montant}</small>}
-        </div>
-
-        <div className="field">
-            <label htmlFor="description_transport" className="font-medium">Description *</label>
-            <InputTextarea 
-                id="description_transport"
-                value={fraisTransportForm.data.description} 
-                onChange={e => fraisTransportForm.setData('description', e.target.value)}
-                rows={3}
-                placeholder="Ex: Livraison commande, Expédition..."
-                className={fraisTransportForm.errors.description ? 'p-invalid' : ''}
-            />
-            {fraisTransportForm.errors.description && <small className="p-error">{fraisTransportForm.errors.description}</small>}
-        </div>
-
-        <div className="flex justify-content-end gap-2 mt-4">
-            <Button 
-                label="Annuler" 
-                icon="pi pi-times" 
-                onClick={() => setVisibleFraisTransport(false)} 
-                className="p-button-text"
-                type="button"
-            />
-            <Button 
-                label="Enregistrer" 
-                icon="pi pi-check" 
-                type="submit"
-                className="p-button-info"
-            />
-        </div>
-    </form>
-</Dialog>
 
 {/* Dialog Autres Frais */}
-<Dialog 
-    header="Ajouter Autres Frais"
-    visible={visibleAutresFrais} 
-    style={{ width: '30vw' }} 
-    onHide={() => setVisibleAutresFrais(false)}
-    breakpoints={{ '960px': '50vw', '641px': '90vw' }}
->
-    <form onSubmit={handleAutresFrais} className="p-fluid">
-        <div className="field">
-            <label htmlFor="montant_autres" className="font-medium">Montant (DA) *</label>
-            <InputText 
-                id="montant_autres"
-                type="number"
-                step="0.01"
-                value={autresFraisForm.data.montant} 
-                onChange={e => autresFraisForm.setData('montant', e.target.value)}
-                className={autresFraisForm.errors.montant ? 'p-invalid' : ''}
-            />
-            {autresFraisForm.errors.montant && <small className="p-error">{autresFraisForm.errors.montant}</small>}
-        </div>
 
-        <div className="field">
-            <label htmlFor="description_autres" className="font-medium">Description *</label>
-            <InputTextarea 
-                id="description_autres"
-                value={autresFraisForm.data.description} 
-                onChange={e => autresFraisForm.setData('description', e.target.value)}
-                rows={3}
-                placeholder="Ex: Maintenance, Réparation, Publicité..."
-                className={autresFraisForm.errors.description ? 'p-invalid' : ''}
-            />
-            {autresFraisForm.errors.description && <small className="p-error">{autresFraisForm.errors.description}</small>}
-        </div>
-
-        <div className="flex justify-content-end gap-2 mt-4">
-            <Button 
-                label="Annuler" 
-                icon="pi pi-times" 
-                onClick={() => setVisibleAutresFrais(false)} 
-                className="p-button-text"
-                type="button"
-            />
-            <Button 
-                label="Enregistrer" 
-                icon="pi pi-check" 
-                type="submit"
-                className="p-button-warning"
-            />
-        </div>
-    </form>
-</Dialog>
             {/* Dialog Vente */}
             <Dialog 
                 header={`Vendre - ${produitSelectionne?.nom}`}

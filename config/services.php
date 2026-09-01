@@ -31,4 +31,10 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'procolis' => [
+        'base_url' => env('PROCOLIS_BASE_URL'),
+        'token' => env('PROCOLIS_TOKEN'),
+        'key' => env('PROCOLIS_KEY'),
+    ],
+
 ];

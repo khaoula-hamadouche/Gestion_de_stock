@@ -109,10 +109,8 @@ export default function TousHistoriques({ mouvements }) {
     const detailsBodyTemplate = (rowData) => {
         return (
             <div className="flex flex-column gap-1">
-                {rowData.client && <div><i className="pi pi-user text-500 mr-1"></i> {rowData.client}</div>}
-                {rowData.reference && <div><i className="pi pi-tag text-500 mr-1"></i> {rowData.reference}</div>}
                 {rowData.motif && <div><i className="pi pi-info-circle text-500 mr-1"></i> {rowData.motif}</div>}
-                {rowData.user && <div className="text-sm text-500"><i className="pi pi-user text-500 mr-1"></i> {rowData.user.name}</div>}
+                {rowData.user && <div className="text-sm text-500"><i className="pi pi-user text-500 mr-1"></i> {rowData.user.first_name} {rowData.user.last_name}</div>}
             </div>
         );
     };

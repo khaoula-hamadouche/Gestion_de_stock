@@ -18,7 +18,63 @@ use Inertia\Inertia;
 use App\Http\Controllers\ProduitController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\FraisController;
+use App\Http\Controllers\UsersController;
+use App\Http\Controllers\RoleController;
 
+
+Route::middleware(['auth'])->group(function () {
+Route::get('users', [UsersController::class, 'index'])
+    ->name('users');
+
+Route::get('users/create', [UsersController::class, 'create'])
+    ->name('users.create')
+    ->middleware('permission:adduser');
+
+Route::post('users', [UsersController::class, 'store'])
+    ->name('users.store')
+     ->middleware('permission:adduser');
+
+Route::get('users/{user}/edit', [UsersController::class, 'edit'])
+    ->name('users.edit')
+    ->middleware('permission:getuser');
+
+Route::put('users/{user}', [UsersController::class, 'update'])
+    ->name('users.update')
+    ->middleware('permission:updateuser');
+
+Route::delete('users/{user}', [UsersController::class, 'destroy'])
+    ->name('users.destroy')
+     ->middleware('permission:deleteuser');});
+
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/roles', [RoleController::class,'index'])
+        ->middleware('permission:getallrole')
+        ->name('roles.index');
+
+    Route::get('/roles/create', [RoleController::class,'create'])
+        ->middleware('permission:addrole')
+        ->name('roles.create');
+
+    Route::post('/roles', [RoleController::class,'store'])
+        ->middleware('permission:addrole')
+        ->name('roles.store');
+
+    Route::get('/roles/{role}/edit', [RoleController::class,'edit'])
+        ->middleware('permission:getrole')
+        ->name('roles.edit');
+
+    Route::put('/roles/{role}', [RoleController::class,'update'])
+        ->middleware('permission:updaterole')
+        ->name('roles.update');
+
+    Route::delete('/roles/{role}', [RoleController::class,'destroy'])
+        ->middleware('permission:deleterole')
+        ->name('roles.destroy');
+});
+
+
+     
 // Dans routes/web.php
 Route::middleware(['auth'])->group(function () {
     // Routes produits existantes
@@ -56,7 +112,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+use App\Http\Controllers\ColisController;
 
+Route::get('/colis/create', [ColisController::class, 'create'])->name('colis.create');
+Route::post('/colis', [ColisController::class, 'store'])->name('colis.store');
 
 Route::get('/uikit/button', function () {
     return Inertia::render('main/uikit/button/page');
